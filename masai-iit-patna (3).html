@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Masai × IIT Patna — Future of Tech Education</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0a0a0a;--white:#f5f5f0;--g100:#e8e8e3;--g200:#d0d0c8;--g400:#9a9a90;--g600:#5a5a52;--green:#4caf6e;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Syne',sans-serif;background:var(--white);color:var(--black);overflow-x:hidden;}
+
+/* ─────────────────────────────────────
+   AUTH SCREEN
+───────────────────────────────────── */
+#auth-screen{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--black);
+  display:flex;align-items:center;justify-content:center;
+}
+.auth-card{
+  width:440px;max-height:92vh;overflow-y:auto;
+  padding:44px 48px;
+  border:1px solid rgba(255,255,255,0.12);
+  background:rgba(255,255,255,0.03);
+}
+.auth-logo{font-family:'DM Serif Display',serif;font-size:1.4rem;color:white;margin-bottom:4px;letter-spacing:-0.02em;}
+.auth-tagline{font-family:'DM Mono',monospace;font-size:0.65rem;color:rgba(255,255,255,0.3);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:28px;}
+.ms-row{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid rgba(255,255,255,0.1);font-size:0.62rem;font-family:'DM Mono',monospace;letter-spacing:0.08em;color:rgba(255,255,255,0.3);margin-bottom:28px;}
+.ms-sq{width:7px;height:7px;display:inline-block;}
+.ms-sq.r{background:#f25022;}.ms-sq.g{background:#7fba00;}.ms-sq.b{background:#00a4ef;}.ms-sq.y{background:#ffb900;}
+
+/* Tab switcher */
+.auth-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:28px;}
+.auth-tab{
+  flex:1;padding:11px 0;text-align:center;cursor:pointer;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:0.75rem;
+  letter-spacing:0.06em;text-transform:uppercase;
+  color:rgba(255,255,255,0.3);border-bottom:2px solid transparent;transition:all .2s;
+}
+.auth-tab.active{color:white;border-bottom-color:white;}
+
+.auth-panel{display:none;}
+.auth-panel.active{display:block;}
+
+.auth-label{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:5px;display:block;}
+.auth-input{
+  width:100%;padding:11px 14px;
+  background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.13);
+  color:white;font-family:'DM Mono',monospace;font-size:0.82rem;
+  outline:none;margin-bottom:14px;transition:border-color .2s;
+}
+.auth-input:focus{border-color:rgba(255,255,255,0.5);}
+.auth-input::placeholder{color:rgba(255,255,255,0.2);}
+.auth-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+.auth-btn{
+  width:100%;padding:13px;background:white;color:var(--black);
+  font-family:'Syne',sans-serif;font-weight:800;font-size:0.82rem;
+  letter-spacing:0.07em;text-transform:uppercase;border:none;cursor:pointer;
+  transition:all .2s;margin-top:6px;
+}
+.auth-btn:hover{background:#e8e8e3;}
+.auth-btn:active{transform:scale(0.99);}
+
+.auth-divider{
+  display:flex;align-items:center;gap:12px;margin:18px 0;
+  font-family:'DM Mono',monospace;font-size:0.65rem;color:rgba(255,255,255,0.2);
+}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.1);}
+
+.auth-microsoft-btn{
+  width:100%;padding:11px;background:rgba(255,255,255,0.05);
+  color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.12);
+  font-family:'Syne',sans-serif;font-weight:600;font-size:0.78rem;
+  letter-spacing:0.05em;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.auth-microsoft-btn:hover{background:rgba(255,255,255,0.1);color:white;}
+
+.auth-msg{font-family:'DM Mono',monospace;font-size:0.7rem;margin-top:10px;letter-spacing:0.04em;display:none;}
+.auth-msg.err{color:#ff7f7f;display:block;}
+.auth-msg.ok{color:#4caf6e;display:block;}
+
+.auth-hint{
+  margin-top:20px;padding:14px;
+  border:1px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.02);
+}
+.auth-hint p{font-family:'DM Mono',monospace;font-size:0.68rem;color:rgba(255,255,255,0.28);line-height:2;}
+.auth-hint strong{color:rgba(255,255,255,0.55);}
+
+.auth-switch{
+  text-align:center;margin-top:18px;
+  font-family:'DM Mono',monospace;font-size:0.68rem;color:rgba(255,255,255,0.3);
+}
+.auth-switch span{color:white;cursor:pointer;text-decoration:underline;}
+.auth-switch span:hover{color:var(--g200);}
+
+/* Success overlay */
+#signup-success{
+  display:none;text-align:center;padding:20px 0;
+}
+.success-icon{font-size:2.5rem;margin-bottom:12px;}
+.success-title{font-family:'DM Serif Display',serif;font-size:1.6rem;color:white;margin-bottom:8px;}
+.success-sub{font-family:'DM Mono',monospace;font-size:0.72rem;color:rgba(255,255,255,0.4);line-height:1.8;margin-bottom:24px;}
+
+/* ─────────────────────────────────────
+   MAIN SITE
+───────────────────────────────────── */
+#main-site{display:none;}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:998;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 48px;
+  background:rgba(245,245,240,0.95);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--g200);
+}
+.nav-logo{display:flex;align-items:center;gap:8px;font-family:'DM Serif Display',serif;font-size:1.05rem;letter-spacing:-0.02em;}
+.nav-logo .sep{color:var(--g400);}
+.nav-links{display:flex;gap:28px;}
+.nav-links a{font-size:0.78rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;color:var(--g600);transition:color .2s;cursor:pointer;}
+.nav-links a:hover{color:var(--black);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.ms-badge-nav{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--g200);font-size:0.65rem;font-family:'DM Mono',monospace;letter-spacing:0.08em;color:var(--g600);background:white;}
+.user-chip{display:flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--g200);font-size:0.72rem;font-family:'DM Mono',monospace;}
+.user-avatar{width:26px;height:26px;background:var(--black);color:white;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;border-radius:50%;}
+.logout-btn{padding:7px 16px;border:1.5px solid var(--black);background:transparent;color:var(--black);font-family:'Syne',sans-serif;font-weight:600;font-size:0.72rem;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.logout-btn:hover{background:var(--black);color:white;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:120px 48px 80px;position:relative;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--g200) 1px,transparent 1px),linear-gradient(90deg,var(--g200) 1px,transparent 1px);background-size:60px 60px;opacity:0.35;}
+.hero-inner{position:relative;text-align:center;max-width:960px;}
+.hero-pills{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:30px;flex-wrap:wrap;}
+.pill{display:inline-block;padding:4px 12px;border:1px solid var(--g200);background:white;font-size:0.65rem;font-family:'DM Mono',monospace;letter-spacing:0.1em;color:var(--g600);}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2.5rem,6vw,5.5rem);line-height:1.05;letter-spacing:-0.03em;margin-bottom:20px;}
+.hero h1 em{font-style:italic;color:var(--g600);}
+.hero-sub{font-size:0.98rem;color:var(--g600);max-width:500px;margin:0 auto 34px;line-height:1.7;font-family:'DM Mono',monospace;font-weight:300;}
+.hero-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.btn-lg{padding:13px 30px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:0.07em;text-transform:uppercase;cursor:pointer;border:none;transition:all .2s;}
+.btn-lg.dark{background:var(--black);color:white;}
+.btn-lg.dark:hover{background:#222;}
+.btn-lg.light{background:transparent;color:var(--black);border:1.5px solid var(--black);}
+.btn-lg.light:hover{background:var(--black);color:white;}
+.hero-stats{display:flex;gap:48px;justify-content:center;margin-top:60px;padding-top:32px;border-top:1px solid var(--g200);flex-wrap:wrap;}
+.stat{text-align:center;}
+.stat-n{font-family:'DM Serif Display',serif;font-size:2rem;letter-spacing:-0.03em;display:block;}
+.stat-l{font-size:0.65rem;font-family:'DM Mono',monospace;letter-spacing:0.1em;color:var(--g600);text-transform:uppercase;}
+
+/* SECTION COMMON */
+section{padding:88px 48px;}
+.section-label{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--g400);margin-bottom:8px;}
+h2.section-title{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);letter-spacing:-0.02em;line-height:1.1;margin-bottom:40px;}
+
+/* VIDEOS */
+.videos-section{background:var(--black);color:white;}
+.videos-section .section-label{color:rgba(255,255,255,0.3);}
+.videos-section h2.section-title{color:white;}
+.videos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px;}
+.video-card{position:relative;cursor:pointer;overflow:hidden;background:#111;aspect-ratio:16/9;transition:transform .3s;}
+.video-card:hover{transform:scale(0.98);}
+.video-card iframe{width:100%;height:100%;border:none;display:block;pointer-events:none;}
+.video-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,transparent 60%);display:flex;flex-direction:column;justify-content:flex-end;padding:16px;transition:background .3s;}
+.video-card:hover .video-overlay{background:linear-gradient(to top,rgba(0,0,0,0.4) 0%,transparent 60%);}
+.video-tag{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:4px;}
+.video-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.88rem;color:white;line-height:1.3;}
+.play-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,0.14);border:2px solid rgba(255,255,255,0.45);display:flex;align-items:center;justify-content:center;transition:all .3s;backdrop-filter:blur(4px);}
+.video-card:hover .play-btn{background:white;}
+.play-btn svg{fill:white;width:15px;height:15px;margin-left:2px;}
+.video-card:hover .play-btn svg{fill:var(--black);}
+
+/* ALL COURSES */
+.courses-section{background:var(--white);}
+.courses-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px;flex-wrap:wrap;gap:18px;}
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap;}
+.filter-pill{padding:5px 14px;border:1px solid var(--g200);font-size:0.7rem;font-family:'DM Mono',monospace;letter-spacing:0.06em;cursor:pointer;background:white;transition:all .2s;color:var(--g600);}
+.filter-pill:hover,.filter-pill.active{background:var(--black);color:white;border-color:var(--black);}
+.courses-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1px;border:1px solid var(--g200);background:var(--g200);}
+.course-card{background:var(--white);padding:26px;cursor:pointer;transition:background .2s;position:relative;}
+.course-card:hover{background:var(--black);color:white;}
+.course-card:hover .course-category,.course-card:hover .course-duration,.course-card:hover .course-desc{color:var(--g400);}
+.course-card:hover .course-tag{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.55);}
+.course-card:hover .enroll-btn{background:white;color:var(--black);}
+.course-category{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--g400);margin-bottom:9px;}
+.course-name{font-family:'DM Serif Display',serif;font-size:1.35rem;line-height:1.2;margin-bottom:9px;}
+.course-desc{font-size:0.78rem;color:var(--g600);line-height:1.6;font-family:'DM Mono',monospace;font-weight:300;margin-bottom:16px;}
+.course-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:18px;}
+.course-tag{padding:3px 9px;background:var(--g100);font-size:0.62rem;font-family:'DM Mono',monospace;letter-spacing:0.06em;color:var(--g600);}
+.course-footer{display:flex;align-items:center;justify-content:space-between;}
+.course-duration{font-size:0.7rem;font-family:'DM Mono',monospace;color:var(--g400);}
+.enroll-btn{padding:6px 14px;background:var(--black);color:white;font-family:'Syne',sans-serif;font-weight:600;font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;border:none;cursor:pointer;transition:all .2s;}
+.featured-badge{position:absolute;top:16px;right:16px;background:var(--black);color:white;font-size:0.57rem;font-family:'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;padding:3px 7px;}
+.course-card:hover .featured-badge{background:white;color:var(--black);}
+
+/* MY COURSES */
+.my-courses-section{background:#f0f0eb;}
+.progress-overview{background:white;border:1px solid var(--g200);padding:22px 28px;margin-bottom:2px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;}
+.prog-label{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--g400);margin-bottom:4px;}
+.prog-title{font-family:'DM Serif Display',serif;font-size:1.25rem;margin-bottom:10px;}
+.prog-track{height:3px;background:var(--g100);width:100%;max-width:380px;}
+.prog-fill{height:100%;background:var(--black);transition:width .8s;}
+.prog-pct-lbl{font-family:'DM Mono',monospace;font-size:0.67rem;color:var(--g400);margin-top:4px;}
+.prog-stats{display:flex;gap:20px;}
+.prog-stat{text-align:right;}
+.prog-stat-n{font-family:'DM Serif Display',serif;font-size:1.4rem;display:block;}
+.prog-stat-l{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--g400);}
+
+.next-banner{background:#0a2a14;border-left:3px solid #4caf6e;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;flex-wrap:wrap;gap:10px;}
+.nb-left{display:flex;align-items:center;gap:10px;}
+.nb-label{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:#4caf6e;margin-bottom:2px;}
+.nb-title{font-family:'Syne',sans-serif;font-weight:600;font-size:0.82rem;color:white;}
+.nb-date{font-family:'DM Mono',monospace;font-size:0.72rem;color:#4caf6e;font-weight:600;}
+
+/* VIDEO PLAYER */
+.course-player-wrap{background:var(--black);overflow:hidden;margin-bottom:2px;}
+.player-topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 22px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.player-course-name{font-family:'DM Serif Display',serif;font-size:1.05rem;color:white;}
+.player-badge{padding:3px 10px;background:rgba(76,175,110,0.18);border:1px solid rgba(76,175,110,0.35);font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:#4caf6e;}
+.player-layout{display:grid;grid-template-columns:1fr 300px;min-height:490px;}
+.player-main{display:flex;flex-direction:column;}
+.video-player-box{background:#000;aspect-ratio:16/9;position:relative;overflow:hidden;}
+.video-player-box iframe{width:100%;height:100%;border:none;}
+.video-info-bar{padding:18px 22px;border-bottom:1px solid rgba(255,255,255,0.06);}
+.vid-episode{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:3px;}
+.vid-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:white;margin-bottom:5px;}
+.vid-meta{font-family:'DM Mono',monospace;font-size:0.67rem;color:rgba(255,255,255,0.3);}
+.vid-nav{display:flex;gap:8px;padding:14px 22px;margin-top:auto;}
+.vid-nav-btn{padding:8px 18px;font-family:'Syne',sans-serif;font-weight:600;font-size:0.7rem;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border:none;transition:all .2s;}
+.vid-nav-btn.prev{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.45);}
+.vid-nav-btn.prev:hover{background:rgba(255,255,255,0.14);color:white;}
+.vid-nav-btn.nxt{background:white;color:var(--black);}
+.vid-nav-btn.nxt:hover{background:var(--g100);}
+
+/* PLAYLIST */
+.playlist-sidebar{border-left:1px solid rgba(255,255,255,0.07);overflow-y:auto;max-height:490px;}
+.playlist-header{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.07);font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.3);display:flex;justify-content:space-between;}
+.playlist-item{display:flex;gap:10px;padding:11px 14px;cursor:pointer;transition:background .2s;border-bottom:1px solid rgba(255,255,255,0.04);align-items:flex-start;}
+.playlist-item:hover:not(.locked){background:rgba(255,255,255,0.05);}
+.playlist-item.active{background:rgba(255,255,255,0.09);}
+.playlist-item.locked{opacity:0.38;cursor:not-allowed;}
+.pli-num{font-family:'DM Mono',monospace;font-size:0.62rem;color:rgba(255,255,255,0.22);min-width:20px;padding-top:2px;}
+.playlist-item.active .pli-num{color:white;}
+.pli-thumb{width:50px;height:32px;background:#1a1a1a;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.pli-info{flex:1;}
+.pli-title{font-family:'Syne',sans-serif;font-weight:600;font-size:0.72rem;color:rgba(255,255,255,0.6);line-height:1.3;margin-bottom:2px;}
+.playlist-item.active .pli-title{color:white;}
+.pli-dur{font-family:'DM Mono',monospace;font-size:0.6rem;color:rgba(255,255,255,0.22);}
+.pli-status{font-family:'DM Mono',monospace;font-size:0.57rem;letter-spacing:0.08em;text-transform:uppercase;margin-left:auto;padding-top:2px;flex-shrink:0;}
+.s-done{color:#4caf6e;}.s-now{color:white;}.s-next{color:#ffb900;}.s-lock{color:rgba(255,255,255,0.2);}
+
+/* PARTNERS */
+.partners-section{background:var(--black);color:white;padding:56px 48px;}
+.partners-section .section-label{color:rgba(255,255,255,0.28);}
+.partners-section h2.section-title{color:white;margin-bottom:0;}
+.partners-row{display:flex;align-items:center;gap:36px;flex-wrap:wrap;justify-content:center;margin-top:28px;}
+.partner-logo{font-family:'DM Serif Display',serif;font-size:1.25rem;color:rgba(255,255,255,0.25);transition:color .2s;letter-spacing:-0.02em;}
+.partner-logo:hover{color:white;}
+.partner-sep{width:1px;height:32px;background:rgba(255,255,255,0.08);}
+
+/* COURSE MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:1000;background:rgba(10,10,10,0.97);display:none;overflow-y:auto;}
+.modal-overlay.open{display:block;}
+.modal-inner{max-width:1080px;margin:0 auto;padding:72px 44px;color:white;}
+.modal-back{display:inline-flex;align-items:center;gap:7px;font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);cursor:pointer;margin-bottom:40px;border:none;background:none;transition:color .2s;}
+.modal-back:hover{color:white;}
+.modal-grid{display:grid;grid-template-columns:1fr 320px;gap:52px;align-items:start;}
+.modal-badge-row{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap;}
+.modal-badge{padding:3px 9px;border:1px solid rgba(255,255,255,0.16);font-size:0.62rem;font-family:'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);}
+.modal-badge.hl{background:white;color:var(--black);border-color:white;}
+.modal-h1{font-family:'DM Serif Display',serif;font-size:clamp(1.7rem,3vw,2.8rem);line-height:1.05;letter-spacing:-0.02em;margin-bottom:16px;}
+.modal-desc{font-family:'DM Mono',monospace;font-weight:300;font-size:0.82rem;line-height:1.8;color:rgba(255,255,255,0.55);margin-bottom:26px;}
+.modal-vid{width:100%;aspect-ratio:16/9;background:#111;overflow:hidden;margin-bottom:40px;border:1px solid rgba(255,255,255,0.08);}
+.modal-vid iframe{width:100%;height:100%;border:none;}
+.info-sidebar{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);padding:26px;position:sticky;top:96px;}
+.sb-price{font-family:'DM Serif Display',serif;font-size:1.9rem;margin-bottom:3px;}
+.sb-emi{font-family:'DM Mono',monospace;font-size:0.67rem;color:rgba(255,255,255,0.3);margin-bottom:18px;}
+.sb-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-family:'DM Mono',monospace;font-size:0.7rem;}
+.sb-label{color:rgba(255,255,255,0.32);letter-spacing:0.06em;text-transform:uppercase;}
+.sb-val{color:white;font-weight:500;}
+.sb-cta{display:block;width:100%;padding:13px;background:white;color:var(--black);font-family:'Syne',sans-serif;font-weight:800;font-size:0.78rem;letter-spacing:0.07em;text-transform:uppercase;border:none;cursor:pointer;margin-top:18px;text-align:center;transition:all .2s;}
+.sb-cta:hover{background:var(--g100);}
+.sb-cta2{display:block;width:100%;padding:10px;background:transparent;color:rgba(255,255,255,0.38);font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;border:1px solid rgba(255,255,255,0.1);cursor:pointer;margin-top:6px;transition:all .2s;}
+.sb-cta2:hover{border-color:white;color:white;}
+.modal-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:32px;}
+.m-tab{padding:11px 22px;font-family:'Syne',sans-serif;font-weight:600;font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none;}
+.m-tab.active{color:white;border-bottom-color:white;}
+.tab-panel{display:none;}.tab-panel.active{display:block;}
+.cur-week{border-left:2px solid rgba(255,255,255,0.12);padding-left:20px;margin-bottom:24px;position:relative;}
+.cur-week::before{content:'';position:absolute;left:-5px;top:5px;width:8px;height:8px;background:white;border-radius:50%;}
+.wk-label{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:3px;}
+.wk-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;margin-bottom:5px;color:white;}
+.wk-topics{font-family:'DM Mono',monospace;font-size:0.73rem;font-weight:300;color:rgba(255,255,255,0.42);line-height:1.8;}
+.mentor-card{display:flex;gap:14px;align-items:center;padding:18px;border:1px solid rgba(255,255,255,0.08);margin-bottom:9px;}
+.mentor-av{width:44px;height:44px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:1rem;color:white;flex-shrink:0;}
+.mentor-name{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:2px;font-size:0.9rem;}
+.mentor-role{font-family:'DM Mono',monospace;font-size:0.68rem;color:rgba(255,255,255,0.33);}
+.tool-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.tool-chip{padding:5px 11px;border:1px solid rgba(255,255,255,0.16);font-size:0.68rem;font-family:'DM Mono',monospace;letter-spacing:0.06em;color:rgba(255,255,255,0.5);}
+
+/* FOOTER */
+footer{background:var(--black);color:white;padding:52px 48px 26px;border-top:1px solid rgba(255,255,255,0.06);}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px;}
+.footer-brand h3{font-family:'DM Serif Display',serif;font-size:1.25rem;margin-bottom:9px;}
+.footer-brand p{font-family:'DM Mono',monospace;font-size:0.7rem;font-weight:300;color:rgba(255,255,255,0.32);line-height:1.8;}
+.footer-col h4{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:13px;}
+.footer-col a{display:block;color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.78rem;margin-bottom:6px;transition:color .2s;font-family:'Syne',sans-serif;}
+.footer-col a:hover{color:white;}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:18px;border-top:1px solid rgba(255,255,255,0.06);font-family:'DM Mono',monospace;font-size:0.62rem;color:rgba(255,255,255,0.18);}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.fu{animation:fadeUp .55s ease forwards;}
+.d1{animation-delay:.08s;opacity:0;}.d2{animation-delay:.18s;opacity:0;}
+.d3{animation-delay:.3s;opacity:0;}.d4{animation-delay:.42s;opacity:0;}.d5{animation-delay:.56s;opacity:0;}
+@keyframes authFadeOut{from{opacity:1;}to{opacity:0;pointer-events:none;}}
+.fade-out{animation:authFadeOut .45s ease forwards;}
+
+@media(max-width:768px){
+  nav{padding:12px 16px;}.nav-links{display:none;}
+  section,.hero{padding:70px 16px;}
+  .modal-grid,.player-layout,.footer-top{grid-template-columns:1fr;}
+  .info-sidebar{position:static;}
+  .auth-card{width:94vw;padding:32px 24px;}
+  .auth-row-2{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════
+     AUTH SCREEN (Login + Sign Up)
+═══════════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">Masai × IIT Patna</div>
+    <div class="auth-tagline">Student Learning Portal</div>
+    <div class="ms-row">
+      <span class="ms-sq r"></span><span class="ms-sq g"></span><span class="ms-sq b"></span><span class="ms-sq y"></span>
+      &nbsp;Powered by Microsoft
+    </div>
+
+    <!-- Tab switcher -->
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-signin" onclick="showAuthPanel('signin')">Sign In</div>
+      <div class="auth-tab" id="tab-signup" onclick="showAuthPanel('signup')">Sign Up</div>
+    </div>
+
+    <!-- ── SIGN IN ── -->
+    <div class="auth-panel active" id="panel-signin">
+      <label class="auth-label">Email Address</label>
+      <input class="auth-input" id="si-email" type="email" placeholder=""/>
+      <label class="auth-label">Password</label>
+      <input class="auth-input" id="si-pass" type="password" placeholder=""/>
+      <button class="auth-btn" id="signin-btn" onclick="doSignIn()">Sign In →</button>
+      <div class="auth-msg" id="si-msg"></div>
+      <div class="auth-divider">or</div>
+      <button class="auth-microsoft-btn" onclick="doMSLogin()">
+        <span class="ms-sq r"></span><span class="ms-sq g"></span><span class="ms-sq b"></span><span class="ms-sq y"></span>
+        &nbsp; Continue with Microsoft
+      </button>
+      <div class="auth-switch">New here? <span onclick="showAuthPanel('signup')">Create an account →</span></div>
+    </div>
+
+    <!-- ── SIGN UP ── -->
+    <div class="auth-panel" id="panel-signup">
+      <div id="signup-form-wrap">
+        <div class="auth-row-2">
+          <div>
+            <label class="auth-label">First Name</label>
+            <input class="auth-input" id="su-fname" type="text" placeholder=""/>
+          </div>
+          <div>
+            <label class="auth-label">Last Name</label>
+            <input class="auth-input" id="su-lname" type="text" placeholder=""/>
+          </div>
+        </div>
+        <label class="auth-label">Email Address</label>
+        <input class="auth-input" id="su-email" type="email" placeholder=""/>
+        <label class="auth-label">Phone Number</label>
+        <input class="auth-input" id="su-phone" type="tel" placeholder=""/>
+        <label class="auth-label">Create Password</label>
+        <input class="auth-input" id="su-pass" type="password" placeholder=""/>
+        <label class="auth-label">Confirm Password</label>
+        <input class="auth-input" id="su-pass2" type="password" placeholder=""/>
+        <label class="auth-label">Select Course</label>
+        <select class="auth-input" id="su-course" style="background:rgba(255,255,255,0.05);cursor:pointer;">
+          <option value="" style="background:#1a1a1a">— Choose a program</option>
+          <option value="aiml" style="background:#1a1a1a">AI/ML Engineering Bootcamp</option>
+          <option value="fsd" style="background:#1a1a1a">Full Stack Web Development</option>
+          <option value="ds" style="background:#1a1a1a">Data Science & Analytics</option>
+          <option value="cloud" style="background:#1a1a1a">Cloud Engineering with Azure</option>
+          <option value="genai" style="background:#1a1a1a">Generative AI & Prompt Eng.</option>
+        </select>
+        <button class="auth-btn" onclick="doSignUp()">Create Account →</button>
+        <div class="auth-msg" id="su-msg"></div>
+        <div class="auth-divider">or</div>
+        <button class="auth-microsoft-btn" onclick="doMSLogin()">
+          <span class="ms-sq r"></span><span class="ms-sq g"></span><span class="ms-sq b"></span><span class="ms-sq y"></span>
+          &nbsp; Sign up with Microsoft
+        </button>
+      </div>
+      <!-- Success state -->
+      <div id="signup-success">
+        <div class="success-icon">🎉</div>
+        <div class="success-title">You're In!</div>
+        <div class="success-sub" id="success-sub-text">Account created successfully.<br>Welcome to Masai × IIT Patna.</div>
+        <button class="auth-btn" onclick="enterPortal()">Go to Dashboard →</button>
+      </div>
+      <div class="auth-switch">Already have an account? <span onclick="showAuthPanel('signin')">Sign In →</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     MAIN SITE
+═══════════════════════════════════ -->
+<div id="main-site">
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>Masai</span><span class="sep"> × </span><span>IIT Patna</span></div>
+  <div class="nav-links">
+    <a onclick="goTo('hero')">Home</a>
+    <a onclick="goTo('videos')">Videos</a>
+    <a onclick="goTo('all-courses')">All Courses</a>
+    <a onclick="goTo('my-courses')">My Courses</a>
+    <a onclick="goTo('partners')">Partners</a>
+  </div>
+  <div class="nav-right">
+    <div class="ms-badge-nav">
+      <span class="ms-sq r"></span><span class="ms-sq g"></span><span class="ms-sq b"></span><span class="ms-sq y"></span>
+      &nbsp; Microsoft Partner
+    </div>
+    <div class="user-chip">
+      <div class="user-avatar" id="nav-avatar">P</div>
+      <span id="nav-name" style="font-family:'DM Mono',monospace;font-size:0.7rem;">Pratik</span>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">Logout</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="hero-pills fu d1">
+      <span class="pill">Est. 2024</span>
+      <span class="pill">IIT Patna Campus</span>
+      <span class="pill">Microsoft Certified</span>
+    </div>
+    <h1 class="fu d2">Build the <em>future</em><br>with world-class<br>tech education</h1>
+    <p class="hero-sub fu d3">A joint initiative by Masai School & IIT Patna, backed by Microsoft — training the next generation of engineers through rigorous, placement-first programs.</p>
+    <div class="hero-actions fu d4">
+      <button class="btn-lg dark" onclick="goTo('all-courses')">Explore Courses</button>
+      <button class="btn-lg light" onclick="goTo('my-courses')">My Courses</button>
+    </div>
+    <div class="hero-stats fu d5">
+      <div class="stat"><span class="stat-n">12,000+</span><span class="stat-l">Students Placed</span></div>
+      <div class="stat"><span class="stat-n">98%</span><span class="stat-l">Placement Rate</span></div>
+      <div class="stat"><span class="stat-n">450+</span><span class="stat-l">Hiring Partners</span></div>
+      <div class="stat"><span class="stat-n">₹8.2L</span><span class="stat-l">Avg. CTC</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- INTRO VIDEOS -->
+<section class="videos-section" id="videos">
+  <div class="section-label">— Intro Videos</div>
+  <h2 class="section-title">Hear from our community</h2>
+  <div class="videos-grid">
+    <div class="video-card" onclick="openVideo(this)">
+      <iframe src="https://www.youtube.com/embed/aircAruvnKk?autoplay=0&mute=1&controls=0" allowfullscreen></iframe>
+      <div class="video-overlay"><div class="video-tag">Welcome — Ep 01</div><div class="video-title">Introduction to Masai × IIT Patna</div></div>
+      <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+    </div>
+    <div class="video-card" onclick="openVideo(this)">
+      <iframe src="https://www.youtube.com/embed/rfscVS0vtbw?autoplay=0&mute=1&controls=0" allowfullscreen></iframe>
+      <div class="video-overlay"><div class="video-tag">Campus Tour — Ep 02</div><div class="video-title">Life at IIT Patna — A Student's Perspective</div></div>
+      <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+    </div>
+    <div class="video-card" onclick="openVideo(this)">
+      <iframe src="https://www.youtube.com/embed/zOjov-2OZ0E?autoplay=0&mute=1&controls=0" allowfullscreen></iframe>
+      <div class="video-overlay"><div class="video-tag">Placement Story — Ep 03</div><div class="video-title">From Zero to ₹14 LPA — Priya's Journey</div></div>
+      <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+    </div>
+    <div class="video-card" onclick="openVideo(this)">
+      <iframe src="https://www.youtube.com/embed/ysEN5RaKOlA?autoplay=0&mute=1&controls=0" allowfullscreen></iframe>
+      <div class="video-overlay"><div class="video-tag">Microsoft Talks — Ep 04</div><div class="video-title">How Microsoft Is Reshaping Tech Education</div></div>
+      <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<!-- ALL COURSES -->
+<section class="courses-section" id="all-courses">
+  <div class="courses-header">
+    <div>
+      <div class="section-label">— All Courses</div>
+      <h2 class="section-title" style="margin-bottom:0">Programs designed<br>for tomorrow</h2>
+    </div>
+    <div class="filter-pills">
+      <span class="filter-pill active" onclick="filterCourse('all',this)">All</span>
+      <span class="filter-pill" onclick="filterCourse('ai',this)">AI / ML</span>
+      <span class="filter-pill" onclick="filterCourse('web',this)">Web Dev</span>
+      <span class="filter-pill" onclick="filterCourse('data',this)">Data</span>
+      <span class="filter-pill" onclick="filterCourse('cloud',this)">Cloud</span>
+    </div>
+  </div>
+  <div class="courses-grid">
+    <div class="course-card" data-cat="ai" onclick="openCourse()">
+      <div class="featured-badge">⭐ Featured</div>
+      <div class="course-category">AI / Machine Learning</div>
+      <div class="course-name">AI/ML Engineering Bootcamp</div>
+      <div class="course-desc">Deep-dive into ML, neural networks, NLP, and production deployment with Microsoft Azure AI.</div>
+      <div class="course-tags"><span class="course-tag">Python</span><span class="course-tag">TensorFlow</span><span class="course-tag">Azure AI</span><span class="course-tag">LLMs</span></div>
+      <div class="course-footer"><span class="course-duration">6 Months · 02 Jun 2026</span><button class="enroll-btn">View →</button></div>
+    </div>
+    <div class="course-card" data-cat="web">
+      <div class="course-category">Full Stack Development</div>
+      <div class="course-name">Full Stack Web Development</div>
+      <div class="course-desc">From HTML to React, Node.js to cloud — become a complete engineer in 6 months.</div>
+      <div class="course-tags"><span class="course-tag">React</span><span class="course-tag">Node.js</span><span class="course-tag">MongoDB</span><span class="course-tag">AWS</span></div>
+      <div class="course-footer"><span class="course-duration">6 Months · Jul 2026</span><button class="enroll-btn">View →</button></div>
+    </div>
+    <div class="course-card" data-cat="data">
+      <div class="course-category">Data Science</div>
+      <div class="course-name">Data Science & Analytics</div>
+      <div class="course-desc">Statistics, Python, SQL, visualization and storytelling with data using Microsoft Fabric.</div>
+      <div class="course-tags"><span class="course-tag">Python</span><span class="course-tag">Power BI</span><span class="course-tag">SQL</span><span class="course-tag">Fabric</span></div>
+      <div class="course-footer"><span class="course-duration">5 Months · Jul 2026</span><button class="enroll-btn">View →</button></div>
+    </div>
+    <div class="course-card" data-cat="cloud">
+      <div class="course-category">Cloud & DevOps</div>
+      <div class="course-name">Cloud Engineering with Azure</div>
+      <div class="course-desc">Master Azure architecture, DevOps pipelines, Kubernetes, and enterprise cloud — Microsoft certified.</div>
+      <div class="course-tags"><span class="course-tag">Azure</span><span class="course-tag">Docker</span><span class="course-tag">Terraform</span><span class="course-tag">CI/CD</span></div>
+      <div class="course-footer"><span class="course-duration">4 Months · Aug 2026</span><button class="enroll-btn">View →</button></div>
+    </div>
+    <div class="course-card" data-cat="ai">
+      <div class="course-category">Generative AI</div>
+      <div class="course-name">Generative AI & Prompt Engineering</div>
+      <div class="course-desc">Build real-world AI apps using LLMs, RAG pipelines, and Azure OpenAI.</div>
+      <div class="course-tags"><span class="course-tag">OpenAI</span><span class="course-tag">LangChain</span><span class="course-tag">RAG</span><span class="course-tag">Azure</span></div>
+      <div class="course-footer"><span class="course-duration">3 Months · Jun 2026</span><button class="enroll-btn">View →</button></div>
+    </div>
+    <div class="course-card" data-cat="web">
+      <div class="course-category">Mobile Development</div>
+      <div class="course-name">React Native App Development</div>
+      <div class="course-desc">Build cross-platform mobile apps using React Native, Expo, and AI capabilities.</div>
+      <div class="course-tags"><span class="course-tag">React Native</span><span class="course-tag">Expo</span><span class="course-tag">Firebase</span><span class="course-tag">TypeScript</span></div>
+      <div class="course-footer"><span class="course-duration">4 Months · Aug 2026</span><button class="enroll-btn">View →</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- MY COURSES -->
+<section class="my-courses-section" id="my-courses">
+  <div class="section-label">— My Courses</div>
+  <h2 class="section-title">Your learning dashboard</h2>
+
+  <div class="progress-overview">
+    <div>
+      <div class="prog-label">AI/ML Engineering Bootcamp — Batch 02 Jun 2026</div>
+      <div class="prog-title">Your Progress</div>
+      <div class="prog-track"><div class="prog-fill" style="width:18%"></div></div>
+      <div class="prog-pct-lbl">18% complete · 2 of 14 videos watched · Week 1 of 24</div>
+    </div>
+    <div class="prog-stats">
+      <div class="prog-stat"><span class="prog-stat-n">2</span><span class="prog-stat-l">Watched</span></div>
+      <div class="prog-stat"><span class="prog-stat-n">12</span><span class="prog-stat-l">Remaining</span></div>
+      <div class="prog-stat"><span class="prog-stat-n">6mo</span><span class="prog-stat-l">Duration</span></div>
+    </div>
+  </div>
+
+  <div class="next-banner">
+    <div class="nb-left">
+      <div style="font-size:1.2rem">📅</div>
+      <div>
+        <div class="nb-label">Next Live Session Unlocks</div>
+        <div class="nb-title">Neural Networks — Foundations & Backpropagation</div>
+      </div>
+    </div>
+    <div class="nb-date">02 June 2026 · 10:00 AM IST</div>
+  </div>
+
+  <div class="course-player-wrap">
+    <div class="player-topbar">
+      <div class="player-course-name">🧠 AI/ML Engineering Bootcamp</div>
+      <div class="player-badge">● Batch Active</div>
+    </div>
+    <div class="player-layout">
+      <div class="player-main">
+        <div class="video-player-box">
+          <iframe id="main-player" src="https://www.youtube.com/embed/GwIo3gDZCVQ?autoplay=0&controls=1&rel=0" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+        </div>
+        <div class="video-info-bar">
+          <div class="vid-episode" id="vid-ep">Intro · Episode 01</div>
+          <div class="vid-title" id="vid-ttl">Welcome to AI/ML Engineering Bootcamp</div>
+          <div class="vid-meta" id="vid-meta">Duration: 14 min · Masai × IIT Patna × Microsoft</div>
+        </div>
+        <div class="vid-nav">
+          <button class="vid-nav-btn prev" onclick="prevVid()">← Previous</button>
+          <button class="vid-nav-btn nxt" onclick="nextVid()">Next Lesson →</button>
+        </div>
+      </div>
+      <div class="playlist-sidebar" id="playlist-sidebar">
+        <div class="playlist-header"><span>Course Playlist</span><span>14 Videos</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERS -->
+<section class="partners-section" id="partners">
+  <div class="section-label">— Hiring Network</div>
+  <h2 class="section-title">The companies hiring our grads</h2>
+  <div class="partners-row">
+    <div class="partner-logo">Microsoft</div><div class="partner-sep"></div>
+    <div class="partner-logo">Amazon</div><div class="partner-sep"></div>
+    <div class="partner-logo">Flipkart</div><div class="partner-sep"></div>
+    <div class="partner-logo">Infosys</div><div class="partner-sep"></div>
+    <div class="partner-logo">Swiggy</div><div class="partner-sep"></div>
+    <div class="partner-logo">Razorpay</div><div class="partner-sep"></div>
+    <div class="partner-logo">Zomato</div><div class="partner-sep"></div>
+    <div class="partner-logo">PhonePe</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <h3>Masai × IIT Patna</h3>
+      <p>A joint academic initiative between Masai School and IIT Patna, powered by Microsoft — building India's most job-ready tech engineers since 2024.</p>
+      <div class="ms-row" style="margin-top:16px;background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.1);">
+        <span class="ms-sq r"></span><span class="ms-sq g"></span><span class="ms-sq b"></span><span class="ms-sq y"></span>
+        &nbsp; In Partnership with Microsoft
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Programs</h4>
+      <a href="#">AI / ML Bootcamp</a><a href="#">Full Stack Dev</a>
+      <a href="#">Data Science</a><a href="#">Cloud Engineering</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About Us</a><a href="#">IIT Patna</a>
+      <a href="#">Masai School</a><a href="#">Careers</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Help Center</a><a href="#">Admissions</a>
+      <a href="#">Contact</a><a href="#">Privacy Policy</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Masai School × IIT Patna. All rights reserved.</span>
+    <span>Microsoft Partner · AICTE Approved · Placement Guaranteed</span>
+  </div>
+</footer>
+
+</div><!-- #main-site -->
+
+<!-- COURSE DETAIL MODAL -->
+<div class="modal-overlay" id="course-modal">
+  <div class="modal-inner">
+    <button class="modal-back" onclick="closeModal()">← Back to Courses</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     ALL SCRIPTS
+═══════════════════════════════════ -->
+<script>
+// ── USER STORE (in-memory) ─────────────────────────
+const USERS = [
+  { email:'pratik@masaiiitpatna.ac.in', pass:'Masai@2026', name:'Pratik', initials:'P' },
+  { email:'amrit@masaiiitpatna.ac.in',  pass:'Amrit@2026',  name:'Amrit',  initials:'A' }
+];
+let currentUser = null;
+
+// ── AUTH PANEL TOGGLE ──────────────────────────────
+function showAuthPanel(which) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.auth-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + which).classList.add('active');
+  document.getElementById('panel-' + which).classList.add('active');
+}
+
+// ── SIGN IN ────────────────────────────────────────
+function doSignIn() {
+  var email = document.getElementById('si-email').value.trim();
+  var pass  = document.getElementById('si-pass').value;
+  var msg   = document.getElementById('si-msg');
+  msg.className = 'auth-msg';
+  msg.style.display = 'none';
+
+  if (!email || !pass) {
+    msg.textContent = '⚠ Please fill in all fields.';
+    msg.className = 'auth-msg err';
+    return;
+  }
+  var found = USERS.find(function(u){ return u.email === email && u.pass === pass; });
+  if (found) {
+    currentUser = found;
+    enterPortal();
+  } else {
+    document.getElementById('si-pass').value = '';
+    msg.textContent = '⚠ Incorrect email or password. Try again.';
+    msg.className = 'auth-msg err';
+  }
+}
+
+// ── SIGN UP ────────────────────────────────────────
+function doSignUp() {
+  var fname  = document.getElementById('su-fname').value.trim();
+  var lname  = document.getElementById('su-lname').value.trim();
+  var email  = document.getElementById('su-email').value.trim();
+  var phone  = document.getElementById('su-phone').value.trim();
+  var pass   = document.getElementById('su-pass').value;
+  var pass2  = document.getElementById('su-pass2').value;
+  var course = document.getElementById('su-course').value;
+  var msg    = document.getElementById('su-msg');
+  msg.className = 'auth-msg';
+  msg.style.display = 'none';
+
+  if (!fname || !lname || !email || !phone || !pass || !pass2) {
+    msg.textContent = '⚠ Please fill in all fields.';
+    msg.className = 'auth-msg err'; return;
+  }
+  if (pass.length < 8) {
+    msg.textContent = '⚠ Password must be at least 8 characters.';
+    msg.className = 'auth-msg err'; return;
+  }
+  if (pass !== pass2) {
+    msg.textContent = '⚠ Passwords do not match.';
+    msg.className = 'auth-msg err'; return;
+  }
+  if (!email.includes('@')) {
+    msg.textContent = '⚠ Please enter a valid email.';
+    msg.className = 'auth-msg err'; return;
+  }
+  var exists = USERS.find(function(u){ return u.email === email; });
+  if (exists) {
+    msg.textContent = '⚠ An account with this email already exists.';
+    msg.className = 'auth-msg err'; return;
+  }
+
+  // Register user
+  var newUser = {
+    email: email,
+    pass: pass,
+    name: fname,
+    initials: fname.charAt(0).toUpperCase() + (lname.charAt(0)||'').toUpperCase()
+  };
+  USERS.push(newUser);
+  currentUser = newUser;
+
+  // Show success state
+  document.getElementById('signup-form-wrap').style.display = 'none';
+  document.getElementById('success-sub-text').innerHTML =
+    'Welcome, <strong style="color:white">' + fname + '</strong>! Your account has been created.<br>Redirecting to your dashboard…';
+  document.getElementById('signup-success').style.display = 'block';
+}
+
+// ── MICROSOFT LOGIN (demo) ─────────────────────────
+function doMSLogin() {
+  currentUser = { name: 'MS User', initials: 'MS', email: 'msuser@microsoft.com' };
+  enterPortal();
+}
+
+// ── ENTER PORTAL ──────────────────────────────────
+function enterPortal() {
+  var screen = document.getElementById('auth-screen');
+  screen.classList.add('fade-out');
+  setTimeout(function() {
+    screen.style.display = 'none';
+    document.getElementById('main-site').style.display = 'block';
+    // Update nav avatar
+    if (currentUser) {
+      document.getElementById('nav-avatar').textContent = currentUser.initials || currentUser.name.charAt(0);
+      document.getElementById('nav-name').textContent = currentUser.name;
+    }
+    buildPlaylist();
+  }, 440);
+}
+
+// ── LOGOUT ────────────────────────────────────────
+function doLogout() {
+  currentUser = null;
+  document.getElementById('main-site').style.display = 'none';
+  var screen = document.getElementById('auth-screen');
+  screen.classList.remove('fade-out');
+  screen.style.display = 'flex';
+  // Reset forms
+  ['si-email','si-pass'].forEach(function(id){ document.getElementById(id).value=''; });
+  document.getElementById('si-msg').className = 'auth-msg';
+  showAuthPanel('signin');
+}
+
+// ── ENTER KEY ─────────────────────────────────────
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter') {
+    var screen = document.getElementById('auth-screen');
+    if (screen.style.display !== 'none' && !screen.classList.contains('fade-out')) {
+      var active = document.querySelector('.auth-tab.active');
+      if (active && active.id === 'tab-signin') doSignIn();
+      else if (active && active.id === 'tab-signup') doSignUp();
+    }
+  }
+});
+
+// ── PLAYLIST ──────────────────────────────────────
+var playlist = [
+  { ep:'Intro · Ep 01', title:'Welcome to AI/ML Engineering Bootcamp',           dur:'14 min', ytId:'GwIo3gDZCVQ', status:'done' },
+  { ep:'Intro · Ep 02', title:'Program Structure, Mentors & Azure Setup',         dur:'22 min', ytId:'Ilg3gVSXMDQ', status:'done' },
+  { ep:'Week 1 · Ep 03',title:'Python for ML — NumPy & Pandas Crash Course',      dur:'38 min', ytId:'GPVsHOlRBBI', status:'now'  },
+  { ep:'Week 1 · Ep 04',title:'Statistics & Probability for Machine Learning',    dur:'41 min', ytId:'zouPoc49xbk', status:'next', nextDate:'02 Jun 2026' },
+  { ep:'Week 2 · Ep 05',title:'Linear Regression — Theory to Code',               dur:'35 min', ytId:'NUXdtN1W1FE', status:'soon' },
+  { ep:'Week 2 · Ep 06',title:'Classification — Logistic Regression & KNN',       dur:'33 min', ytId:'zM4VZR0px8E', status:'soon' },
+  { ep:'Week 3 · Ep 07',title:'Decision Trees, Random Forests & XGBoost',         dur:'44 min', ytId:'q90UDEgYqeI', status:'soon' },
+  { ep:'Week 4 · Ep 08',title:'Support Vector Machines & Kernel Methods',         dur:'36 min', ytId:'efR1C6CvhmE', status:'soon' },
+  { ep:'Week 5 · Ep 09',title:'Neural Networks — Foundations & Backpropagation',  dur:'52 min', ytId:'aircAruvnKk', status:'soon' },
+  { ep:'Week 6 · Ep 10',title:'Deep Learning with PyTorch — CNNs',                dur:'48 min', ytId:'pDdP0TFzsoQ', status:'soon' },
+  { ep:'Week 8 · Ep 11',title:'Natural Language Processing & Transformers',        dur:'55 min', ytId:'ISNdQcPhsts', status:'soon' },
+  { ep:'Week 10 · Ep 12',title:'Large Language Models & Azure OpenAI Fine-Tuning', dur:'60 min', ytId:'oc3-OC8uAKE', status:'soon' },
+  { ep:'Week 12 · Ep 13',title:'RAG Pipelines & LangChain — Build an AI App',      dur:'50 min', ytId:'T-D1OfcDW1M', status:'soon' },
+  { ep:'Week 24 · Ep 14',title:'MLOps — Deploy Your Model to Azure Production',    dur:'45 min', ytId:'rfscVS0vtbw', status:'soon' },
+];
+var currentIdx = 0;
+
+function buildPlaylist() {
+  var sb = document.getElementById('playlist-sidebar');
+  var header = sb.querySelector('.playlist-header');
+  while (sb.children.length > 1) sb.removeChild(sb.lastChild);
+
+  playlist.forEach(function(v, i) {
+    var locked = v.status === 'soon' && i > 3;
+    var div = document.createElement('div');
+    div.className = 'playlist-item' + (i===currentIdx?' active':'') + (locked?' locked':'');
+    if (!locked) div.onclick = (function(idx){ return function(){ playVid(idx); }; })(i);
+
+    var statusEl = '';
+    if (v.status==='done') statusEl = '<span class="pli-status s-done">✓</span>';
+    else if (v.status==='now') statusEl = '<span class="pli-status s-now">▶</span>';
+    else if (v.status==='next') statusEl = '<span class="pli-status s-next">Next</span>';
+    else statusEl = '<span class="pli-status s-lock">🔒</span>';
+
+    var durHtml = v.ep + ' · ' + v.dur;
+    if (v.nextDate) durHtml += ' · <span style="color:#ffb900">' + v.nextDate + '</span>';
+
+    div.innerHTML =
+      '<div class="pli-num">' + String(i+1).padStart(2,'0') + '</div>' +
+      '<div class="pli-thumb"><svg width="14" height="14" viewBox="0 0 24 24" fill="' +
+        (v.status==='done'?'#4caf6e':v.status==='now'?'white':'rgba(255,255,255,0.2)') +
+        '"><path d="M8 5v14l11-7z"/></svg></div>' +
+      '<div class="pli-info">' +
+        '<div class="pli-title">' + v.title + '</div>' +
+        '<div class="pli-dur">' + durHtml + '</div>' +
+      '</div>' + statusEl;
+
+    sb.appendChild(div);
+  });
+}
+
+function playVid(idx) {
+  if (idx < 0 || idx >= playlist.length) return;
+  currentIdx = idx;
+  var v = playlist[idx];
+  document.getElementById('main-player').src =
+    'https://www.youtube.com/embed/' + v.ytId + '?autoplay=1&controls=1&rel=0';
+  document.getElementById('vid-ep').textContent  = v.ep;
+  document.getElementById('vid-ttl').textContent = v.title;
+  document.getElementById('vid-meta').textContent = 'Duration: ' + v.dur + ' · Masai × IIT Patna × Microsoft';
+  document.querySelectorAll('.playlist-item').forEach(function(el,i){
+    el.classList.toggle('active', i===idx);
+  });
+  var active = document.querySelector('.playlist-item.active');
+  if (active) active.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+function nextVid() {
+  if (currentIdx < playlist.length - 1 && playlist[currentIdx+1].status !== 'soon') {
+    playVid(currentIdx + 1);
+  } else {
+    alert('🔒 Next session unlocks on 02 June 2026. Stay tuned!');
+  }
+}
+function prevVid() { if (currentIdx > 0) playVid(currentIdx - 1); }
+
+// ── VIDEO CARDS ────────────────────────────────────
+function openVideo(card) {
+  var iframe = card.querySelector('iframe');
+  iframe.src = iframe.src.replace('autoplay=0','autoplay=1').replace('controls=0','controls=1');
+  card.querySelector('.play-btn').style.display = 'none';
+  card.querySelector('.video-overlay').style.background = 'none';
+  iframe.style.pointerEvents = 'auto';
+}
+
+// ── FILTER COURSES ─────────────────────────────────
+function filterCourse(cat, el) {
+  document.querySelectorAll('.filter-pill').forEach(function(p){ p.classList.remove('active'); });
+  el.classList.add('active');
+  document.querySelectorAll('.course-card').forEach(function(card){
+    card.style.display = (cat==='all' || card.dataset.cat===cat) ? '' : 'none';
+  });
+}
+
+// ── SMOOTH SCROLL (renamed to avoid window.scrollTo conflict) ──
+function goTo(id) {
+  var el = document.getElementById(id);
+  if (el) el.scrollIntoView({behavior:'smooth'});
+}
+
+// ── COURSE MODAL ──────────────────────────────────
+function openCourse() {
+  var curriculum = [
+    {week:'Weeks 1–3', title:'Python for ML & Math Foundations', topics:'NumPy · Pandas · Linear Algebra · Statistics · Probability · Matplotlib'},
+    {week:'Weeks 4–7', title:'Classical Machine Learning', topics:'Linear Regression · SVM · Decision Trees · Random Forests · XGBoost · Model Evaluation'},
+    {week:'Weeks 8–13', title:'Deep Learning & Neural Networks', topics:'PyTorch · CNNs · RNNs · LSTMs · Transformers · Attention Mechanisms'},
+    {week:'Weeks 14–17', title:'NLP & Large Language Models', topics:'BERT · GPT · Fine-tuning · RAG Pipelines · LangChain · Vector Databases'},
+    {week:'Weeks 18–21', title:'Computer Vision & Multimodal AI', topics:'YOLO · Stable Diffusion · CLIP · Azure Vision API · OpenCV'},
+    {week:'Weeks 22–24', title:'MLOps & Production Deployment', topics:'Azure ML Studio · MLflow · Docker · FastAPI · CI/CD for ML · Monitoring'},
+  ];
+  var mentors = [
+    {name:'Dr. Ankit Sharma', role:'IIT Patna — AI Research Lead', init:'AS'},
+    {name:'Priya Menon', role:'Microsoft India — Principal ML Engineer', init:'PM'},
+    {name:'Rahul Gupta', role:'Masai School — Head of AI Programs', init:'RG'},
+  ];
+  var tools = ['Python','TensorFlow','PyTorch','Azure ML','OpenAI API','LangChain','MLflow','Docker','Scikit-learn','Hugging Face','FastAPI','Power BI'];
+  var currHTML = curriculum.map(function(w){ return '<div class="cur-week"><div class="wk-label">'+w.week+'</div><div class="wk-title">'+w.title+'</div><div class="wk-topics">'+w.topics+'</div></div>'; }).join('');
+  var mentorHTML = mentors.map(function(m){ return '<div class="mentor-card"><div class="mentor-av">'+m.init+'</div><div><div class="mentor-name">'+m.name+'</div><div class="mentor-role">'+m.role+'</div></div></div>'; }).join('');
+  var toolsHTML = tools.map(function(t){ return '<span class="tool-chip">'+t+'</span>'; }).join('');
+  document.getElementById('modal-content').innerHTML =
+    '<div class="modal-grid">' +
+    '<div>' +
+      '<div class="modal-badge-row"><span class="modal-badge hl">⭐ Featured</span><span class="modal-badge">AI / ML</span><span class="modal-badge">Microsoft Certified</span><span class="modal-badge">IIT Patna</span></div>' +
+      '<div class="modal-h1">AI/ML Engineering Bootcamp</div>' +
+      '<div class="modal-desc">Deep-dive into machine learning, neural networks, NLP, and production deployment with Microsoft Azure AI. Built jointly by Masai School, IIT Patna, and Microsoft.</div>' +
+      '<div class="modal-vid"><iframe src="https://www.youtube.com/embed/GwIo3gDZCVQ?controls=1" allowfullscreen></iframe></div>' +
+      '<div class="modal-tabs"><button class="m-tab active" onclick="mTab(\'curriculum\',event)">Curriculum</button><button class="m-tab" onclick="mTab(\'mentors\',event)">Mentors</button><button class="m-tab" onclick="mTab(\'tools\',event)">Tools</button></div>' +
+      '<div id="tab-curriculum" class="tab-panel active">' + currHTML + '</div>' +
+      '<div id="tab-mentors" class="tab-panel">' + mentorHTML + '</div>' +
+      '<div id="tab-tools" class="tab-panel"><div class="tool-chips">' + toolsHTML + '</div></div>' +
+    '</div>' +
+    '<div><div class="info-sidebar">' +
+      '<div class="sb-price">₹1,20,000</div>' +
+      '<div class="sb-emi">or ₹10,000/month · ISA available</div>' +
+      '<div class="sb-row"><span class="sb-label">Duration</span><span class="sb-val">6 Months</span></div>' +
+      '<div class="sb-row"><span class="sb-label">Batch Start</span><span class="sb-val" style="color:#4caf6e;font-weight:700;">📅 02 June 2026</span></div>' +
+      '<div class="sb-row"><span class="sb-label">Mode</span><span class="sb-val">Hybrid — IIT Patna + Online</span></div>' +
+      '<div class="sb-row"><span class="sb-label">Seats Left</span><span class="sb-val" style="color:#ff9f7f;">12 of 60</span></div>' +
+      '<div class="sb-row"><span class="sb-label">Certificate</span><span class="sb-val" style="font-size:0.62rem;">Masai + IIT Patna + Microsoft</span></div>' +
+      '<div class="sb-row"><span class="sb-label">Placement</span><span class="sb-val" style="color:#4caf6e;">98% within 90 days</span></div>' +
+      '<button class="sb-cta" onclick="closeModal();goTo(\'my-courses\')">Go to My Course →</button>' +
+      '<button class="sb-cta2">Download Brochure</button>' +
+    '</div></div>' +
+    '</div>';
+  document.getElementById('course-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('course-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function mTab(name, e) {
+  document.querySelectorAll('.m-tab').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+  e.target.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+</script>
+</body>
+</html>
